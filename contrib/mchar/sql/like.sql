@@ -158,6 +158,14 @@ SELECT 'abc'::mvarchar SIMILAR TO '(b|c)%'::mvarchar AS  "false";
 SELECT 'h%'::mvarchar SIMILAR TO 'h#%'::mvarchar AS "false";
 SELECT 'h%'::mvarchar SIMILAR TO 'h#%'::mvarchar ESCAPE '#' AS "true";
 
+-- Uncast SIMILAR TO patterns produce a text RHS.
+SELECT 'ABC'::mchar SIMILAR TO 'a%(b|c)' AS "true";
+SELECT 'ABC'::mvarchar SIMILAR TO 'a%(b|c)' AS "true";
+SELECT 'abc'::mchar NOT SIMILAR TO 'a' AS "true";
+SELECT 'abc'::mvarchar NOT SIMILAR TO 'a' AS "true";
+SELECT 'h%'::mchar SIMILAR TO 'h#%' ESCAPE '#' AS "true";
+SELECT 'h%'::mvarchar SIMILAR TO 'h#%' ESCAPE '#' AS "true";
+
 -- index support
 
 SELECT * from ch where chcol like 'aB_d' order by chcol using &<;

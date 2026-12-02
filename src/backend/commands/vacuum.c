@@ -57,6 +57,7 @@
 #include "utils/fmgroids.h"
 #include "utils/guc.h"
 #include "utils/guc_hooks.h"
+#include "utils/inval.h"
 #include "utils/injection_point.h"
 #include "utils/memutils.h"
 #include "utils/snapmgr.h"
@@ -2314,7 +2315,11 @@ vacuum_rel(Oid relid, RangeVar *relation, VacuumParams *params,
 			rel = NULL;
 		}
 		else
+		{
+			BEGIN_TEMP_TABLE_SCOPE_SHARED(rel->rd_rel->relpersistence == RELPERSISTENCE_TEMP);
 			table_relation_vacuum(rel, params, bstrategy);
+			END_TEMP_TABLE_SCOPE();
+		}
 	}
 
 	/* Roll back any GUC changes executed by index functions */

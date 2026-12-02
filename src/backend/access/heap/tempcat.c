@@ -440,7 +440,7 @@ get_index_entry(RelationItem* relEntry, Relation relation, AttrNumber* attrNumbe
 	dlist_foreach_modify(indexIter, &relEntry->indexes)
 	{
 		IndexItem* index = (IndexItem*) dlist_container(IndexItem, node, indexIter.cur);
-		if (index->nkeys >= numKeys && memcmp(index->attrNumbers, attrNumbers, sizeof(AttrNumber) * numKeys)==0)
+		if (index->nkeys == numKeys && memcmp(index->attrNumbers, attrNumbers, sizeof(AttrNumber) * numKeys)==0)
 			return index;
 
 		if (index->nkeys < numKeys && memcmp(index->attrNumbers, attrNumbers, sizeof(AttrNumber) * index->nkeys)==0)

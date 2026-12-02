@@ -418,3 +418,20 @@ SELECT count(*), max(a) max_a, min(a) min_a, max(cnt) max_cnt FROM test_temp;
 
 -- cleanup
 DROP FUNCTION test_temp_pin(int, int);
+
+-- Check catalog operations with the in-memory temporary catalog.
+SET enable_temp_memory_catalog = on;
+CREATE TEMP TABLE tempcat_pk(id int PRIMARY KEY);
+INSERT INTO tempcat_pk VALUES (2), (1);
+SELECT * FROM tempcat_pk ORDER BY id;
+DROP TABLE tempcat_pk;
+CREATE TEMP VIEW tempcat_view AS SELECT 1 AS n;
+CREATE OR REPLACE TEMP VIEW tempcat_view AS SELECT 2 AS n;
+SELECT * FROM tempcat_view;
+DROP VIEW tempcat_view;
+CREATE TEMP TABLE tempcat_vacuum(id int);
+INSERT INTO tempcat_vacuum SELECT generate_series(1, 10);
+VACUUM tempcat_vacuum;
+SELECT count(*) FROM tempcat_vacuum;
+DROP TABLE tempcat_vacuum;
+RESET enable_temp_memory_catalog;

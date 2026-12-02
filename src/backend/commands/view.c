@@ -27,6 +27,7 @@
 #include "rewrite/rewriteHandler.h"
 #include "rewrite/rewriteSupport.h"
 #include "utils/builtins.h"
+#include "utils/inval.h"
 #include "utils/lsyscache.h"
 #include "utils/rel.h"
 
@@ -498,8 +499,10 @@ DefineView(ViewStmt *stmt, const char *queryString,
 	 * NOTE: if it already exists and replace is false, the xact will be
 	 * aborted.
 	 */
+	BEGIN_TEMP_TABLE_SCOPE_SHARED(view->relpersistence == RELPERSISTENCE_TEMP);
 	address = DefineVirtualRelation(view, viewParse->targetList,
 									stmt->replace, stmt->options, viewParse);
+	END_TEMP_TABLE_SCOPE();
 
 	return address;
 }
